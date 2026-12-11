@@ -18,7 +18,7 @@ function load_data() {
     // const clazz_id = urlParams.get('clazz_id');
     // const task_id = urlParams.get('task_id');
 
-    // http://127.0.0.1:5500/student-map/index.html?user_id=7&lang=EN
+    // http://127.0.0.1:5500/student-map/index.html?user_id=32&lang=EN
 
 	const apiEndpoint_studentInfo = `https://search.rose.education/api/dashboard/students/${user_id}`
     const apiTask_ids = `https://search.rose.education/api/dashboard/students/${user_id}`
@@ -73,7 +73,12 @@ function load_data() {
                 ).size,
 
                 unique_prompts: new Set(
-                    rows.map(d => d.prompt).filter(Boolean)
+                    rows.map(d => d.page_type == "CHATBOT" 
+                        // && 
+                        // d.action == "NEW_PROMPT" || 
+                        // d.action == "NEW_PROMPT_SAME_ENGINE" || 
+                        // d.action == "NEW_PROMPT_SEEN_ENGINE"
+                    ).filter(Boolean)
                 ).size,
 
                 unique_domains: new Set(
@@ -91,7 +96,7 @@ function load_data() {
                 d.unique_domains
             )
         );
-        console.log(maxValue)
+        // console.log(maxValue)
 
 
         // ----------------------------------
@@ -135,8 +140,10 @@ function load_data() {
             .paddingInner(0.35)
             .paddingOuter(0.05);
 
+        const multiplicator = 1.1;
+
         const yScale = d3.scaleLinear()
-            .domain([0, maxValue])
+            .domain([0, maxValue * multiplicator])
             .range([height, 0]);
 
         // ----------------------------------
@@ -147,22 +154,29 @@ function load_data() {
             .attr("class", "grid")
             .call(
                 d3.axisLeft(yScale)
-                    .tickValues(d3.range(0, maxValue))
+                    .tickValues(d3.range(0, maxValue + 1))
                     .tickSize(-width)
                     .tickFormat("")
             )
             .call(g => g.select(".domain").remove());
 
         // ----------------------------------
-        // Y AXIS LINE
+        // Y AND X AXIS LINE
         // ----------------------------------
 
         plot.append("line")
             .attr("class", "axis-line")
             .attr("x1", 0)
             .attr("x2", 0)
-            .attr("y1", 0)
-            .attr("y2", innerHeight);
+            .attr("y1", 30)
+            .attr("y2", height);
+
+        plot.append("line")
+            .attr("class", "axis-line")
+            .attr("x1", 0)
+            .attr("x2", width)
+            .attr("y1", height)
+            .attr("y2", height);
 
         // ----------------------------------
         // SERIES CONFIGURATION
@@ -192,7 +206,7 @@ function load_data() {
 
         const barWidth = 18;
         const circleRadius = (barWidth/2) * 1.2;
-        const barSpacing = 16;
+        const barSpacing = 26;
 
         const numBars = series.length;
         const totalBarWidth = (numBars - 1) * barSpacing + barWidth;
@@ -209,10 +223,7 @@ function load_data() {
             const index = i;
 
             const group = plot.append("g")
-                .attr(
-                    "transform",
-                    `translate(${xScale(d.task_id) + groupOffset}, 0)`
-                );
+                .attr("transform", `translate(${xScale(d.task_id) + groupOffset}, 0)`);
 
             // Group labels
             group.append("text")
@@ -235,26 +246,42 @@ function load_data() {
 
                 const x = i * barSpacing;
 
-                // Bar background
+                // Bar 
                 subgroup.append("rect")
-                    
                     .attr("x", x - barWidth / 2)
-                    .attr("y", yScale(value - 1))
+                    .attr("y", yScale(value))
                     .attr("width", barWidth)
-                    .attr("height", yScale(0) - yScale(value - 1))
+                    .attr("height", yScale(0) - yScale(value))
                     .attr("fill", s.color)
                     .attr("opacity", 0.45);
+                
+                // Circles group
+                const circles = subgroup.selectAll(`g.dot-${s.key}-${d.task_id}`)
+                    .data(d3.range(value))
+                    .join("g")
+                    .attr("class", `dot-${s.key}-${d.task_id}`)
+                    .attr("transform", (i) =>
+                        `translate(${x}, ${yScale(i + 1)})`
+                    );
 
                 // Circles
-                subgroup.selectAll(`.dot-${s.key}-${d.task_id}`)
-                    .data(d3.range(value))
-                    .enter()
-                    .append("circle")
-                    .attr("cx", x)
-                    .attr("cy", v => yScale(v))
+                circles.append("circle")
+                    .attr("cx", 0)
+                    .attr("cy", 0)
                     .attr("r", circleRadius)
                     .attr("fill", s.color);
 
+                // Count
+                circles.append("text")
+                    .attr("x", 0)
+                    .attr("y", 0)
+                    .attr("dy", ".25em")
+                    .attr("font-size",".75rem")
+                    .attr("text-anchor", "middle")
+                    .attr("fill", "white")
+                    .filter((d, i, nodes) => i === nodes.length - 1)
+                    .text(i => i + 1);
+            
             });
 
 
@@ -266,7 +293,7 @@ function load_data() {
 
         const legend = plot.append("g")
             .attr("class", "legend")
-            .attr("transform", "translate(50, 0)");
+            .attr("transform", "translate(20, 0)");
 
         const legendData = [
             {
@@ -317,9 +344,20 @@ function load_list(data){
 
     data.forEach((item, index) => {
 
+        const id = index + 1;
+        const user_id = item[0].user_id;
+        const task_id = item[0].task_id;
+        const student_name = item[0].username;
+
+        const student_page = `https://search.rose.education/dashboard?userId=${user_id}&taskId=${task_id}&username=${student_name}`
+
+        const time = item[item.length - 1].time.slice(0, 16)
+
         items += `
             <li class="student_item" id="">
-                ...
+                <a href="${student_page}" target="_blank" class="arrow_link">
+                    ${id}. ${time}
+                </a>
             </li>
         `
 

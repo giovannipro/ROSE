@@ -192,11 +192,10 @@ aside {
 
 .axis-line {
     stroke: #222;
-    stroke-width: 1.5;
+    stroke-width: 1;
 }
 
 .group-label {
     font-size: 1rem;
-    font-weight: bold;
     text-anchor: middle;
 }
