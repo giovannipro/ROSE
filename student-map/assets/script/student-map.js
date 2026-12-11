@@ -21,77 +21,96 @@ function load_data() {
     // http://127.0.0.1:5500/student-map/index.html?user_id=7&lang=EN
 
 	const apiEndpoint_studentInfo = `https://search.rose.education/api/dashboard/students/${user_id}`
+    const apiTask_ids = `https://search.rose.education/api/dashboard/students/${user_id}`
+    
 
-    const tasks = [ // user - task
-        [1556, 57],
-        [535, 27],
-        [538, 27], 
-        [446, 27], 
-        [861, 27] 
-    ] 
-    console.log(tasks)
+    fetch(apiTask_ids)
+        .then(response => response.json())
+        .then(user => {
 
-    const requests = tasks.map(([user_id, task_id]) => {
+            // Fetch tasks and additional data
+            return Promise.all([
+                Promise.all(
+                    user.task_ids.map(taskId =>
+                        fetch(`https://search.rose.education/api/analytics/stories-extraction?user_id=${user_id}&task_id=${taskId}`)
+                            .then(response => response.text())
+                            .then(csvData => d3.csvParse(csvData))
+                    )
+                ),
 
-        const url = `https://search.rose.education/api/analytics/stories-extraction?user_id=${user_id}&task_id=${task_id}`;
-        return d3.csv(url).then(data => ( data ));
+                fetch(apiEndpoint_studentInfo)
+                    .then(response => response.json())
+            ]);
+        })
+        .then(([tasks, studentInfo]) => {
 
-    });
+            // console.log(tasks);
+            // console.log(studentInfo);
 
-    Promise.all([
-        d3.json(apiEndpoint_studentInfo),
-        Promise.all(requests)
-    ])
-    .then(([studentInfo, results]) => {
-        console.log(studentInfo);
-        // console.log(results);
+            document.getElementById("the_student").innerHTML = studentInfo.username.split("#")[0];
+            document.getElementById("n_stories").innerHTML = studentInfo.task_ids.length;
 
-        loaded(results)
+            loaded(tasks)
+            load_list(tasks, '');
 
-        document.getElementById("the_student").innerHTML = studentInfo.username.split("#")[0];
-    })
-    .catch(error => {
-        if (error.message.includes("404")) {
-            console.log("Something went wrong with the data loading");
-        } 
-        else {
-            console.error("Data loading error:", error);
-        }
-        // no_data();
-    });
+        })
+        .catch(error => {
+            console.error("Error:", error);
+        });
+
 
     function loaded(data){
-        // console.log(data);
+        console.log(data)
 
         // compute totals
         for (let item of data){ 
-            // console.log(item)
+            console.log(item)
 
-            const unique_queries = [...new Set(
-                item
-                    .filter(d => checkAction(d.action)[0] == "search")
-                    .map(d => d.query.trim())
-                    .filter(q => q !== "")
-            )];
-            // console.log(unique_queries)
+            // const unique_queries = [...new Set(
+            //     item
+            //         .filter(d => checkAction(d.action)[0] == "search")
+            //         .map(d => d.query.trim())
+            //         .filter(q => q !== "")
+            // )];
+            // // console.log(unique_queries)
 
-            const unique_prompts = [...new Set(
-                item
-                    .filter(d => checkAction(d.action)[0] == "page" && d.page_type == "CHATBOT") //  )
-                    .map(d => d.query.trim().toLowerCase())
-                    // .filter(q => q !== "")
-            )];
-            console.log(unique_prompts)
+            // const unique_prompts = [...new Set(
+            //     item
+            //         .filter(d => checkAction(d.action)[0] == "page" && d.page_type == "CHATBOT") //  )
+            //         .map(d => d.query.trim().toLowerCase())
+            //         // .filter(q => q !== "")
+            // )];
+            // console.log(unique_prompts)
 
-            const unique_domains = [...new Set(
-                item
-                    .filter(d => checkAction(d.action)[0] == "page") //  && d.page_type == "CHATBOT")
-                    .map(d => d.query.trim().toLowerCase())
-                    .filter(q => q !== "")
-            )];
+            // const unique_domains = [...new Set(
+            //     item
+            //         .filter(d => checkAction(d.action)[0] == "page") //  && d.page_type == "CHATBOT")
+            //         .map(d => d.query.trim().toLowerCase())
+            //         .filter(q => q !== "")
+            // )];
             // console.log(unique_domains)
         } 
     }
 }
 load_data()
 
+function load_list(data, sort){
+    console.log(data)
+
+    const container = document.getElementById("student_list");
+    let items = ''
+
+    data.forEach((item, index) => {
+
+        items += `
+            <li class="student_item" id="">
+                ...
+            </li>
+        `
+
+    })
+
+
+    container.innerHTML = items
+            
+}
