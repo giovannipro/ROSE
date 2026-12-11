@@ -61,9 +61,9 @@ aside {
     cursor: pointer;
 }
 
-.student_item:last-child {
+/* .student_item:last-child {
     border-bottom: none;
-}
+} */
 
 .student_item:nth-child(even){
     background-color: #f8f8f8;
@@ -180,4 +180,23 @@ aside {
     width: 70%;
     font-size: 0.8rem; 
     margin-right: 0.5rem;
+}
+
+/* ---- chart -------- */
+
+.grid line {
+    stroke: #c5c5c5;
+    stroke-width: 1.4;
+    stroke-dasharray: 5 5;
+}
+
+.axis-line {
+    stroke: #222;
+    stroke-width: 1.5;
+}
+
+.group-label {
+    font-size: 1rem;
+    font-weight: bold;
+    text-anchor: middle;
 }

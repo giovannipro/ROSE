@@ -20,7 +20,7 @@ i18next.init({
                 "user": "User",
                 "task": "Task",
                 "class": "Class",
-                "stories": "timelines",
+                "tasks": "tasks",
                 "sortBy": "sort by",
                 "totalTime": "total time",
                 "searchTime": "search time",
@@ -57,7 +57,7 @@ i18next.init({
                 "user": "Benutzer:in",
                 "task": "Aufgabe",
                 "class": "Klasse",
-                "stories": "Timelines",
+                "tasks": "Aufgaben",
                 "sortBy": "sortieren nach",
                 "totalTime": "Gesamtzeit",
                 "searchTime": "Suchzeit",
@@ -94,7 +94,7 @@ i18next.init({
                 "class": "Classe",
                 "task": "Attività",
                 "user": "Utente",
-                "stories": "timeline",
+                "tasks": "attività",
                 "sortBy": "ordina per",
                 "totalTime": "tempo totale",
                 "searchTime": "tempo di ricerca",
@@ -137,7 +137,7 @@ function updateContent() {
 
     document.getElementById('t_student').textContent = i18next.t('student');
 
-    document.getElementById('t_stories').textContent = i18next.t('stories');
+    document.getElementById('t_tasks').textContent = i18next.t('tasks');
     // document.getElementById('t_sortBy').textContent = i18next.t('sortBy');
     // document.getElementById('t_totalTime').textContent = i18next.t('totalTime');
     // document.getElementById('t_searchTime').textContent = i18next.t('searchTime');
