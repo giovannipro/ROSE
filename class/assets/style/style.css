@@ -95,6 +95,8 @@ aside {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
     display: none;
+    color: #a2a2a2; 
+    font-size: 0.8rem;
 }
 
 .student_more div {
@@ -122,17 +124,23 @@ aside {
     border-radius: 4px;
 }
 
+.time_arrow {
+    color: #a2a2a2; 
+    font-size: 0.8rem; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    width: 3.5rem;
+} 
+
 .arrow_link {
     text-decoration: none; 
+    display: block;
     color: black;
     padding: 10px;
-    left: 0;
-    transition: left 0.1s ease;
-}
-
-.arrow_link:hover {
-    position: relative;
-    left: 5px
+    height: auto;
+    scale: 1.2;
+    cursor: pointer;
 }
 
 .blabel {

@@ -467,7 +467,7 @@ function load_list(data, sort){
                             <div>
                                 <span class="student_name">${student_name}</span>
                             </div>
-                            <div style="color: #a2a2a2; font-size: 0.8rem; display: flex; justify-content: space-between; width: 3.5rem;">
+                            <div class="time_arrow">
                                 <div>
                                     ${total_duration}
                                 </div>
@@ -479,7 +479,7 @@ function load_list(data, sort){
                         <div style="width: calc(${bar_width}%); margin-top: 0.25rem;">
                             ${the_duration_chart}
                         </div>
-                        <div id="${item.user_id}_more" class="student_more" style="color: #a2a2a2; font-size: 0.8rem;">
+                        <div id="${item.user_id}_more" class="student_more">
                             <div class="student_more_box">
                                 <div>
                                     <div>${i18next.t('queries')}: </div>
