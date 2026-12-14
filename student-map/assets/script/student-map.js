@@ -64,7 +64,12 @@ function load_data() {
         const the_data = data.map((taskData, index) => {
             const rows = Array.isArray(taskData) ? taskData : [taskData];
 
-            const queryRows = rows.filter(d => d.query !== "");
+            const queryRows = rows.filter(d => d.query !== "" && (
+                d.action == 'NEW_SEARCH' ||
+                d.action == 'NEW_SEARCH_SAME_ENGINE' || 
+                d.action == 'NEW_SEARCH_SEEN_ENGINE'
+            ));
+
             const promptRows = rows.filter(d =>
                 d.page_type === "CHATBOT" &&
                 (
@@ -87,7 +92,14 @@ function load_data() {
                 // unique_queries: queryRows.length,
 
                 unique_queries: new Set(
-                    rows.map(d => d.query).filter(Boolean)
+                    rows
+                        .map(d => d.query)
+                        // .filter(query => query !== "" && (
+                        //     query.action == 'NEW_SEARCH' ||
+                        //     query.action == 'NEW_SEARCH_SAME_ENGINE' || 
+                        //     query.action == 'NEW_SEARCH_SEEN_ENGINE'
+                        // )
+                    // )
                 ).size,
 
                 unique_prompts: new Set(
@@ -99,13 +111,13 @@ function load_data() {
                             d.action === "NEW_PROMPT_SEEN_ENGINE"
                         )
                     )
-                    .filter(Boolean)
+                    // .filter(Boolean)
                 ).size,
 
                 // unique_domains: domainRows.length,
 
                 unique_domains: new Set(
-                    rows.map(d => d.domain).filter(Boolean)
+                    rows.map(d => d.domain) // .filter(Boolean)
                 ).size,
 
                 // total_query_time: calculateTotalTime(queryRows),
@@ -418,7 +430,7 @@ function load_list(data){
         const student_page = `https://search.rose.education/dashboard?userId=${user_id}&taskId=${task_id}&username=${student_name}`
 
         items += `
-            <li class="student_item" id="{user_id}" style="padding: 1.5rem 0.75rem;">
+            <li class="student_item" data-taskId="${task_id}" style="padding: 1.5rem 0.75rem;">
                 <a href="${student_page}" target="_blank" style="color: black; text-decoration: none; display: flex; justify-content: flex-start; align-items: center;">
                     <div style="margin-right: 1rem;">
                         ${id}.
@@ -426,13 +438,13 @@ function load_list(data){
                     
                     <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%; font-size: 0.4rem;">
                         <div class="bar" style="width: ${queries_size}%; height: 40px; background-color: #4A9FDC">
-                            ${item.total_query_time.toFixed(1)}
+                            ${convertSecondsToMinutes(item.total_query_time)}
                         </div>
                         <div class="bar" style="width: ${prompts_size}%; height: 40px; background-color: #E99AD8;">
-                            ${item.total_prompt_time.toFixed(1)}
+                            ${convertSecondsToMinutes(item.total_prompt_time)}
                         </div>
                         <div class="bar" style="width: ${domains_size}%; height: 40px; background-color: #FF8C00;">
-                            ${item.total_domain_time.toFixed(1)}
+                           ${convertSecondsToMinutes(item.total_domain_time)}
                         </div>
                     </div>
                 </a>
