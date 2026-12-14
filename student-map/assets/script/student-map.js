@@ -51,9 +51,7 @@ function load_data() {
             document.getElementById("the_student").innerHTML = studentInfo.username.split("#")[0];
             document.getElementById("n_stories").innerHTML = studentInfo.task_ids.length;
 
-            loaded(tasks)
-            // load_list(tasks, '');
-
+            loaded(tasks);
         })
         .catch(error => {
             console.error("Error:", error);
@@ -66,11 +64,27 @@ function load_data() {
         const the_data = data.map((taskData, index) => {
             const rows = Array.isArray(taskData) ? taskData : [taskData];
 
+            const queryRows = rows.filter(d => d.query !== "");
+            const promptRows = rows.filter(d =>
+                d.page_type === "CHATBOT" &&
+                (
+                    d.action === "NEW_PROMPT" ||
+                    d.action === "NEW_PROMPT_SAME_ENGINE" ||
+                    d.action === "NEW_PROMPT_SEEN_ENGINE"
+                )
+            );
+            const domainRows = rows.filter(d =>
+                d.domain !== "" &&
+                d.domain !== "TASK_STARTED"
+            );
+
             return {
                 task_id: rows[0]?.task_id ?? index + 1,
                 user_id: rows[0].user_id,
                 username: rows[0].username,
                 
+                // unique_queries: queryRows.length,
+
                 unique_queries: new Set(
                     rows.map(d => d.query).filter(Boolean)
                 ).size,
@@ -87,13 +101,23 @@ function load_data() {
                     .filter(Boolean)
                 ).size,
 
+                // unique_domains: domainRows.length,
+
                 unique_domains: new Set(
                     rows.map(d => d.domain).filter(Boolean)
-                ).size
+                ).size,
+
+                // total_query_time: calculateTotalTime(queryRows),
+                // total_prompt_time: calculateTotalTime(promptRows),
+                // total_domain_time: calculateTotalTime(domainRows)
+
+                total_query_time: calculateUniqueTime(queryRows, "query"),
+                total_prompt_time: calculateUniqueTime(promptRows, "prompt"),
+                total_domain_time: calculateUniqueTime(domainRows, "domain")
             };
 
         });
-        console.log(the_data);
+        // console.log(the_data);
         
         const maxValue = d3.max(the_data, d =>
             Math.max(
@@ -346,14 +370,16 @@ function load_list(data){
 
     const container = document.getElementById("student_list");
     let items = ''
-    const width = container.offsetWidth;
+    // const width = container.offsetWidth;
 
     const maxSum = d3.max(data, d =>
         Math.max(
-            d.unique_queries + d.unique_prompts + d.unique_domains
+            d.total_query_time + 
+            d.total_prompt_time + 
+            d.total_domain_time
         )
     );
-    console.log(maxSum)
+    // console.log(maxSum)
 
     data.forEach((item, index) => {
         // console.log(data)
@@ -363,44 +389,42 @@ function load_list(data){
         const student_name = item.username;
         const task_id = item.task_id;
 
-        const sum = item.unique_domains + item.unique_prompts + item.unique_queries;
-        const theMaxValue = d3.max(data, d =>
-            Math.max(d.unique_queries, d.unique_prompts, d.unique_domains)
-        );
+        // const sum = item.total_domain_time + item.total_prompt_time + item.total_query_time;
+        // const theMaxValue = d3.max(data, d =>
+        //     Math.max(d.total_domain_time, d.total_prompt_time, d.total_query_time)
+        // );
 
-        const domains_size = calculateSize(item.unique_domains, maxSum);
-        const prompts_size = calculateSize(item.unique_prompts, maxSum);
-        const queries_size = calculateSize(item.unique_queries, maxSum);
-        console.log(domains_size, prompts_size, queries_size)
+        const queries_size = calculateSize(item.total_query_time, maxSum);
+        const prompts_size = calculateSize(item.total_prompt_time, maxSum);
+        const domains_size = calculateSize(item.total_domain_time, maxSum);
+        // console.log(domains_size, prompts_size, queries_size)
 
-        const widths = calculateBarWidths([item.unique_domains, item.unique_prompts, item.unique_queries], theMaxValue, width);
-        console.log(sum, theMaxValue, width)
-        console.log(widths)
+        // const widths = calculateBarWidths([item.total_domain_time, item.total_prompt_time, item.total_query_time], theMaxValue, width);
         
         const student_page = `https://search.rose.education/dashboard?userId=${user_id}&taskId=${task_id}&username=${student_name}`
 
         items += `
             <li class="student_item" id="{user_id}" style="padding: 1.5rem 0.75rem;">
-                <a href="${student_page}" target="_blank" style="text-decoration: none; display: flex; justify-content: flex-start; align-items: center;">
+                <a href="${student_page}" target="_blank" style="color: black; text-decoration: none; display: flex; justify-content: flex-start; align-items: center;">
                     <div style="margin-right: 1rem;">
                         ${id}.
                     </div>
                     
-                    <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%;">
-                        <div class="bar" style="width: ${domains_size}%; height: 20px; background-color: #4A9FDC;"></div>
-                        <div class="bar" style="width: ${prompts_size}%; height: 20px; background-color: #E99AD8;"></div>
-                        <div class="bar" style="width: ${queries_size}%; height: 20px; background-color: #FF8C00;"></div>
+                    <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%; font-size: 0.4rem;">
+                        <div class="bar" style="width: ${queries_size}%; height: 40px; background-color: #4A9FDC">
+                            ${item.total_query_time}
+                        </div>
+                        <div class="bar" style="width: ${prompts_size}%; height: 40px; background-color: #E99AD8;">
+                            ${item.total_prompt_time}
+                        </div>
+                        <div class="bar" style="width: ${domains_size}%; height: 40px; background-color: #FF8C00;">
+                            ${item.total_domain_time}
+                        </div>
                     </div>
                 </a>
             </li>
         `
     })
-
-    // <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%;">
-    //     <div class="bar" style="width: ${domains_size}%; height: 20px; background-color: #4A9FDC;"></div>
-    //     <div class="bar" style="width: ${prompts_size}%; height: 20px; background-color: #E99AD8;"></div>
-    //     <div class="bar" style="width: ${queries_size}%; height: 20px; background-color: #FF8C00;"></div>
-    // </div>
 
     container.innerHTML = items;
 }
@@ -418,4 +442,20 @@ function calculateBarWidths(values, maxValue, width, gap = 6) {
             ? (value / maxValue) * availableWidth
             : 0
     );
+}
+
+function calculateTotalTime(rows) {
+    return rows.reduce((total, d) => {
+        return total + (parseFloat(d.duration) || 0);
+    }, 0);
+}
+
+function calculateUniqueTime(rows, key) {
+    const uniqueItems = d3.rollup(
+        rows.filter(d => d[key]),
+        values => d3.sum(values, d => parseFloat(d.duration) || 0),
+        d => d[key]
+    );
+
+    return d3.sum(uniqueItems.values());
 }
