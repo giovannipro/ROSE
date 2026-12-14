@@ -52,7 +52,7 @@ function load_data() {
             document.getElementById("n_stories").innerHTML = studentInfo.task_ids.length;
 
             loaded(tasks)
-            load_list(tasks, '');
+            // load_list(tasks, '');
 
         })
         .catch(error => {
@@ -68,7 +68,9 @@ function load_data() {
 
             return {
                 task_id: rows[0]?.task_id ?? index + 1,
-
+                user_id: rows[0].user_id,
+                username: rows[0].username,
+                
                 unique_queries: new Set(
                     rows.map(d => d.query).filter(Boolean)
                 ).size,
@@ -92,7 +94,7 @@ function load_data() {
 
         });
         console.log(the_data);
-
+        
         const maxValue = d3.max(the_data, d =>
             Math.max(
                 d.unique_queries,
@@ -101,7 +103,8 @@ function load_data() {
             )
         );
         // console.log(maxValue)
-
+        
+        load_list(the_data, '');
 
         // ----------------------------------
 
@@ -216,8 +219,6 @@ function load_data() {
         const totalBarWidth = (numBars - 1) * barSpacing + barWidth;
         const groupOffset = (xScale.bandwidth() - totalBarWidth) / 2;
 
-
-
         // ----------------------------------
         // DRAW BARS AND CIRCLES
         // ----------------------------------
@@ -233,9 +234,9 @@ function load_data() {
             group.append("text")
                 .attr("class", "group-label")
                 .attr("transform", (d) =>
-                    `translate(${barWidth / 2}, ${height + 25})`
+                    `translate(0, ${height + 25})`
                 )
-                .attr("x", 10)
+                .attr("x", barWidth * 1.5)
                 .attr("y", 0)
                 .text((d) =>
                     (index + 1) + "."
@@ -345,29 +346,76 @@ function load_list(data){
 
     const container = document.getElementById("student_list");
     let items = ''
+    const width = container.offsetWidth;
+
+    const maxSum = d3.max(data, d =>
+        Math.max(
+            d.unique_queries + d.unique_prompts + d.unique_domains
+        )
+    );
+    console.log(maxSum)
 
     data.forEach((item, index) => {
+        // console.log(data)
 
         const id = index + 1;
-        const user_id = item[0].user_id;
-        const task_id = item[0].task_id;
-        const student_name = item[0].username;
+        const user_id = item.user_id;
+        const student_name = item.username;
+        const task_id = item.task_id;
 
+        const sum = item.unique_domains + item.unique_prompts + item.unique_queries;
+        const theMaxValue = d3.max(data, d =>
+            Math.max(d.unique_queries, d.unique_prompts, d.unique_domains)
+        );
+
+        const domains_size = calculateSize(item.unique_domains, maxSum);
+        const prompts_size = calculateSize(item.unique_prompts, maxSum);
+        const queries_size = calculateSize(item.unique_queries, maxSum);
+        console.log(domains_size, prompts_size, queries_size)
+
+        const widths = calculateBarWidths([item.unique_domains, item.unique_prompts, item.unique_queries], theMaxValue, width);
+        console.log(sum, theMaxValue, width)
+        console.log(widths)
+        
         const student_page = `https://search.rose.education/dashboard?userId=${user_id}&taskId=${task_id}&username=${student_name}`
 
-        const time = item[item.length - 1].time.slice(0, 16)
-
         items += `
-            <li class="student_item" id="">
-                <a href="${student_page}" target="_blank" class="arrow_link">
-                    ${id}. ${time}
+            <li class="student_item" id="{user_id}" style="padding: 1.5rem 0.75rem;">
+                <a href="${student_page}" target="_blank" style="text-decoration: none; display: flex; justify-content: flex-start; align-items: center;">
+                    <div style="margin-right: 1rem;">
+                        ${id}.
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%;">
+                        <div class="bar" style="width: ${domains_size}%; height: 20px; background-color: #4A9FDC;"></div>
+                        <div class="bar" style="width: ${prompts_size}%; height: 20px; background-color: #E99AD8;"></div>
+                        <div class="bar" style="width: ${queries_size}%; height: 20px; background-color: #FF8C00;"></div>
+                    </div>
                 </a>
             </li>
         `
-
     })
 
+    // <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%;">
+    //     <div class="bar" style="width: ${domains_size}%; height: 20px; background-color: #4A9FDC;"></div>
+    //     <div class="bar" style="width: ${prompts_size}%; height: 20px; background-color: #E99AD8;"></div>
+    //     <div class="bar" style="width: ${queries_size}%; height: 20px; background-color: #FF8C00;"></div>
+    // </div>
 
-    container.innerHTML = items
-            
+    container.innerHTML = items;
+}
+
+function calculateSize(value, maxValue) {
+    return maxValue > 0 ? (value / maxValue) * 100 : 0;
+}
+
+function calculateBarWidths(values, maxValue, width, gap = 6) {
+    const totalGap = gap * (values.length - 1);
+    const availableWidth = width - totalGap;
+
+    return values.map(value =>
+        maxValue > 0
+            ? (value / maxValue) * availableWidth
+            : 0
+    );
 }
