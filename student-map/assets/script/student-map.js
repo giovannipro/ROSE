@@ -19,6 +19,7 @@ function load_data() {
     // const task_id = urlParams.get('task_id');
 
     // http://127.0.0.1:5500/student-map/index.html?user_id=32&lang=EN
+    // http://127.0.0.1:5500/student-map/index.html?user_id=1556&lang=EN
 
 	const apiEndpoint_studentInfo = `https://search.rose.education/api/dashboard/students/${user_id}`
     const apiTask_ids = `https://search.rose.education/api/dashboard/students/${user_id}`
@@ -73,12 +74,15 @@ function load_data() {
                 ).size,
 
                 unique_prompts: new Set(
-                    rows.map(d => d.page_type == "CHATBOT" 
-                        // && 
-                        // d.action == "NEW_PROMPT" || 
-                        // d.action == "NEW_PROMPT_SAME_ENGINE" || 
-                        // d.action == "NEW_PROMPT_SEEN_ENGINE"
-                    ).filter(Boolean)
+                    rows.filter(d =>
+                        d.page_type === "CHATBOT" && 
+                        (
+                            d.action === "NEW_PROMPT" ||
+                            d.action === "NEW_PROMPT_SAME_ENGINE" ||
+                            d.action === "NEW_PROMPT_SEEN_ENGINE"
+                        )
+                    )
+                    .filter(Boolean)
                 ).size,
 
                 unique_domains: new Set(
