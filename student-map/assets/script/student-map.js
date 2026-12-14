@@ -82,6 +82,7 @@ function load_data() {
                 task_id: rows[0]?.task_id ?? index + 1,
                 user_id: rows[0].user_id,
                 username: rows[0].username,
+                date: rows[0].time, //.split(" ")[0],
                 
                 // unique_queries: queryRows.length,
 
@@ -372,6 +373,19 @@ function load_list(data){
     let items = ''
     // const width = container.offsetWidth;
 
+    const firstDate = formattedDate(d3.min(data, d => new Date(d.date)));
+    let lastDate = formattedDate(d3.max(data, d => new Date(d.date)));
+    // console.log(firstDate, lastDate)
+
+    let separator = ' - ';
+    if (lastDate == firstDate){
+        lastDate = ''; 
+        separator = '';
+    }
+
+    let dates = firstDate + separator + lastDate;
+    document.getElementById("the_date").innerHTML = dates;
+
     const maxSum = d3.max(data, d =>
         Math.max(
             d.total_query_time + 
@@ -412,13 +426,13 @@ function load_list(data){
                     
                     <div style="display: flex; justify-content: flex-start; align-items: center; width: 100%; font-size: 0.4rem;">
                         <div class="bar" style="width: ${queries_size}%; height: 40px; background-color: #4A9FDC">
-                            ${item.total_query_time}
+                            ${item.total_query_time.toFixed(1)}
                         </div>
                         <div class="bar" style="width: ${prompts_size}%; height: 40px; background-color: #E99AD8;">
-                            ${item.total_prompt_time}
+                            ${item.total_prompt_time.toFixed(1)}
                         </div>
                         <div class="bar" style="width: ${domains_size}%; height: 40px; background-color: #FF8C00;">
-                            ${item.total_domain_time}
+                            ${item.total_domain_time.toFixed(1)}
                         </div>
                     </div>
                 </a>
@@ -458,4 +472,12 @@ function calculateUniqueTime(rows, key) {
     );
 
     return d3.sum(uniqueItems.values());
+}
+
+function formattedDate(date) {
+    return [
+        String(date.getDate()).padStart(2, "0"),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        date.getFullYear()
+    ].join("-");
 }

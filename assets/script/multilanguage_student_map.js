@@ -16,7 +16,7 @@ i18next.init({
     resources: {
         en: {
             translation: {
-                "date" : "Date",
+                "date" : "date",
                 "user": "User",
                 "task": "Task",
                 "class": "Class",
@@ -90,7 +90,7 @@ i18next.init({
         },
         it: {
             translation: {
-                "date" : "Data",
+                "date" : "data",
                 "class": "Classe",
                 "task": "Attività",
                 "user": "Utente",
@@ -136,8 +136,9 @@ function updateContent() {
     // console.log(i18next.language);
 
     document.getElementById('t_student').textContent = i18next.t('student');
-
+    document.getElementById('t_date').textContent = i18next.t('date');
     document.getElementById('t_tasks').textContent = i18next.t('tasks');
+
     // document.getElementById('t_sortBy').textContent = i18next.t('sortBy');
     // document.getElementById('t_totalTime').textContent = i18next.t('totalTime');
     // document.getElementById('t_searchTime').textContent = i18next.t('searchTime');
